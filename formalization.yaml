@@ -1,0 +1,476 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact Analytic Theory and Machine-Checked Foundation for Sine-Windowed and Distributed Shor's Algorithm"
+  description: >-
+    Complete, sorry-free Lean 4 (v4.35.0 + Mathlib) formalization proving ten
+    unconditional theorems on discrete sine-windowed quantum Fourier transform
+    (QFT) phase estimation, multi-run Ekerå–Shor concentration, and distributed
+    elliptic-curve priming in relation to Khattar, Zalcman, Ekerå, Babbush, and
+    Gidney (arXiv:2612.13694). Of the ten compared theorems, two formalize
+    results from arXiv:2612.13694 (Theorems 7–8), four combine classical or
+    prior results with new bounds, identities, or applications (Theorems 1, 2,
+    6, and 9), and four are original analytic theorems (Theorems 3, 4, 5, and
+    10).
+    Formalizations of arXiv:2612.13694 (2 theorems):
+    (7) `cloned_priming_abelian_equivalence`: formalizes Theorem 1 of
+    arXiv:2612.13694 (with a mild generalization to arbitrary G-valued
+    controlled shifts f : Fin K → C → G and arbitrary finite control types C),
+    proving both the zero-sum hyperplane identity and exact equality of
+    control-register reduced density matrices;
+    (8) `short_weierstrass_and_sextic_twist_masking`: formalizes the algebraic
+    core of Theorems 2 and 3 of arXiv:2612.13694 with exact finite-field
+    bijections and acceptance counts over arbitrary finite fields K
+    (char(K) ≠ 2 for short Weierstrass; all finite fields K and b ≠ 0 for j = 0
+    sextic twists), plus explicit secp256k1 arithmetic checks (p % 6 = 1,
+    7 % p ≠ 0, Gy² ≡ Gx³ + 7 mod p); quantum circuit gate and qubit counts are
+    not formalized.
+    Mixed theorems combining classical/prior results with new bounds,
+    identities, or applications (4 theorems):
+    (1) `midSineKernel_closed_form_and_quartic_bound`: formalizes the standard
+    DSP closed-form midpoint-sine QFT kernel (cf. Harris 1978) and half-bin
+    values 1/2 together with finite-N constant-1 quartic tail upper bounds
+    cos²(πu)/(2π²(u² - 1/4)²) for 1/2 < |u| <= N/2 and contrasting flat
+    Hadamard lower bounds sin²(πu)/(π²u²) for 0 < |u| <= N/2 (all N >= 2);
+    (2) `discrete_wirtinger_dual_optimality`: formalizes the Berry–Wiseman
+    (2000) unique average-case optimality of the Dirichlet sine state (conjuncts
+    2–3) together with an original δ / (δ + 1/2) boundary-cancellation
+    averaging identity (conjunct 1), a minimax lower bound at δ = 1/2
+    (conjunct 4), and the exact midpoint sine formula
+    4 sin²(π/(2N))(1 - 2 cos²(πδ)/N) (conjunct 5);
+    (6) `secp256k1_fleet_reduction_certified`: proves a volume-quotient version
+    of the n = 19 estimate stated in arXiv:2612.13694 §II.3, showing for the
+    exact secp256k1 order r and every d < r that the Gaussian-heuristic volume
+    quotient v_d (with ν = 0 and η_i = 0) satisfies Pr[v_d < 2] >= 995/1000 at
+    (n = 20, ς = 4) and Pr[v_d < 2] >= 99/100 at (n = 19, ς = 5) under the
+    ideal multi-run output distribution; v_d < 2 is a heuristic proxy for, not
+    a proof of, successful recovery of d, and no comparison with the n = 37
+    uniform-window simulation baseline is formalized;
+    (9) `quartic_twist_jacobi_masking_j1728`: formalizes the classical
+    birational bijection (X, Y) ↦ (2(Y + X²), 4X(Y + X²)) from the Jacobi
+    quartic Y² = X⁴ - a/4 onto E_{a,0}^{aff} \ {(0, 0)} (Washington §2.5.3;
+    cf. Billet–Joye 2003) and applies it to inversion-free quartic-twist
+    superposition masking for j = 1728 curves over finite fields with
+    char(K) ≠ 2 and a ≠ 0, proving the exact acceptance count
+    gcd(4, |K| - 1) * |acc| = (|K| - 1) * |E_{a,0}^{aff} \ {(0, 0)}|.
+    Original analytic theorems (4 theorems):
+    (3) `midSine_exact_moments_and_tail`: exact normalization, cubic tail bound
+    1/(3π²(B + 1/2)³), sharp finite-telescoping second moment <= 1/4 (with exact
+    equality at δ = 1/2), and truncated fourth-moment bound
+    5/48 + 7/(6π²) + 9(B - 1)/(8π²) for all N >= 2, |δ| <= 1/2, B >= 1;
+    (4) `topSine_factorization_and_tail_bound`: original finite-sample analysis
+    of the top-window sine-priming idea of Guang et al. (arXiv:2611.31585),
+    proving exact factorization topSineKernel L Q θ = midSineKernel L (Q θ) *
+    unifKernel Q θ and central + alias-band tail bound
+    1/(3π²(B + 1/2)³) + (5/2) sin²(π/(2L));
+    (5) `ekera_multirun_concentration`: original finite-sample Cantelli and
+    Bennett concentration lower bounds on Pr[∑ err_i² < C] for n independent
+    sine-windowed Ekerå–Shor runs (analyzing Guang et al.'s top-w-bit
+    register-1 and midpoint sine register-2 priming in Ekerå's multi-run
+    framework);
+    (10) `subset_state_trace_distance_propagation`: gives an exact non-asymptotic
+    formula for the state-preparation component of arXiv:2612.13694 §IV.2,
+    proving pure-state trace distance √(k/N) (single copy) and
+    √(1 - (1 - k/N)^(n-1)) <= √((n-1)k/N) <= (n-1)√(k/N) under arbitrary
+    permutation unitaries on (Fin n → G), plus the numerical bound < 2^(-126)
+    at n = 13, k = 1, N = secp256k1_r (incomplete Weierstrass subtraction edge
+    cases are not modeled and |E(F_p)| = secp256k1_r is not formalized).
+  authors:
+    - "Saurabh Kumar"
+  responsible_maintainers:
+    - "Saurabh Kumar"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exact Analytic Theory and Machine-Checked Foundation for Sine-Windowed and Distributed Shor's Algorithm (original proof and Lean 4 formalization)"
+    authors:
+      - "Saurabh Kumar"
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      Author ORCID: 0009-0004-7944-3492 (GitHub: sorukumar). First presentation and machine-checked proof of the original components of
+      this submission: exact finite-N midpoint-sine normalization, cubic tail,
+      sharp second moment <= 1/4, and truncated fourth moment (Theorem 3);
+      original finite-sample analysis of Guang et al.'s top-window sine-priming
+      idea giving exact factorization, alias-band bounds, and Cantelli/Bennett
+      multi-run concentration (Theorems 4–5); exact state-preparation pure-state
+      trace-distance propagation under arbitrary permutation unitaries
+      (Theorem 10); and the new bounds, identities, and applications within
+      mixed Theorems 1, 2, 6, and 9 (finite-N quartic/Hadamard bounds in Thm 1;
+      δ / (δ + 1/2) averaging, minimax, and midpoint identities in Thm 2
+      conjuncts 1, 4–5; volume-quotient bounds at (n = 20, ς = 4) and
+      (n = 19, ς = 5) in Thm 6; and the inversion-free j = 1728 superposition
+      masking application and exact acceptance count in Thm 9 conjuncts 2–3).
+    author_endorsement: "participated"
+  - title: "Quantum attacks on elliptic curve cryptography within the block times of most cryptocurrencies"
+    authors:
+      - "Tanuj Khattar"
+      - "Adam Zalcman"
+      - "Martin Ekerå"
+      - "Ryan Babbush"
+      - "Craig Gidney"
+    id: "arXiv:2612.13694"
+    type: "paper"
+    location: "Sections II.2–II.3, III–IV; Theorems 1, 2, and 3"
+    relationship: "other"
+    note: >-
+      Formalizes Theorem 1 (cloned priming, here Theorem 7 with a mild
+      generalization to arbitrary G-valued controlled shifts and arbitrary
+      finite control types) and the algebraic core of Theorems 2 and 3 (short
+      Weierstrass and j = 0 sextic-twist superposition masking, here Theorem 8
+      with exact finite-field counts and secp256k1 arithmetic checks); gives an
+      exact formula for the state-preparation component of Section IV.2
+      (Theorem 10); and proves a volume-quotient (v_d < 2, ν = 0) version of
+      the n = 19 sine-window estimate stated in Section II.3 (Theorem 6, along
+      with n = 20, ς = 4), noting that v_d < 2 is a heuristic proxy rather than
+      a proof of key recovery.
+    author_endorsement: "not-contacted"
+  - title: "Optimal states and almost optimal adaptive measurements for quantum interferometry"
+    authors:
+      - "D. W. Berry"
+      - "H. M. Wiseman"
+    id: "arXiv:quant-ph/0009117"
+    type: "paper"
+    location: "Physical Review Letters 85, 5098–5101 (2000), doi:10.1103/PhysRevLett.85.5098; formalized in Theorem 2 (ShorWindowed.discrete_wirtinger_dual_optimality), conjuncts 2–3"
+    relationship: "other"
+    note: >-
+      Established that the Dirichlet sine state sin(π(k + 1)/(N + 1)) uniquely
+      minimizes the periodic phase-error quadratic form
+      2 - 2 Re ∑_{k=0}^{N-2} conj(ψ_k) ψ_{k+1} over unit vectors. Conjuncts 2–3
+      of Theorem 2 formalize this optimality and uniqueness result.
+    author_endorsement: "not-contacted"
+  - title: "Elliptic Curves: Number Theory and Cryptography"
+    authors:
+      - "Lawrence C. Washington"
+    id: "doi:10.1201/9781420071474"
+    type: "book"
+    location: "2nd ed., Chapman & Hall/CRC (2008), ISBN 978-1-4200-7146-7, Section 2.5.3 (Quartic Equations); formalized in Theorem 9 (ShorWindowed.quartic_twist_jacobi_masking_j1728), conjunct 1"
+    relationship: "other"
+    note: >-
+      Gives the classical birational transformation from quartic curves
+      v² = a u⁴ + b u³ + c u² + d u + q² to Weierstrass form; specializing to
+      v² = c u⁴ + 1 (via u = 1/X, v = Y/X²) yields the affine bijection
+      (X, Y) ↦ (2(Y + X²), 4X(Y + X²)) from Y² = X⁴ + c onto
+      y² = x³ - 4cx \ {(0, 0)} formalized in Theorem 9, conjunct 1.
+    author_endorsement: "not-contacted"
+  - title: "Revisiting Shor's quantum algorithm for computing general discrete logarithms"
+    authors:
+      - "Martin Ekerå"
+    id: "arXiv:1905.09084"
+    type: "paper"
+    location: "Version 6 (2026-11-16), Sections 6.1–6.2, Theorem 2, Appendix A, Tables B.1–B.3 (ref. [27] in arXiv:2612.13694)"
+    relationship: "background"
+    note: >-
+      Introduces the general-DLP multi-run tradeoff, lattice L^ν, and
+      Gaussian-heuristic volume-quotient criterion v_d < 2 used to define
+      ekeraJointProb, ekeraLatticeErr, and ekeraVolQuotient in Theorems 5–6.
+    author_endorsement: "not-contacted"
+  - title: "On factoring integers, and computing discrete logarithms and orders, quantumly"
+    authors:
+      - "Martin Ekerå"
+    id: "https://urn.kb.se/resolve?urn=urn:nbn:se:kth:diva-354170"
+    type: "thesis"
+    location: "Ph.D. Thesis, KTH Royal Institute of Technology, Stockholm (2024), Section 5.5 (§5.5.7, §5.5.10, Eqs. 5.22–5.23; ref. [25] in arXiv:2612.13694)"
+    relationship: "background"
+    note: >-
+      Unified exposition of Ekerå's multi-run general-DLP post-processing,
+      lattice L^ν, and volume-quotient heuristic v_d < 2 cited alongside
+      arXiv:1905.09084 in arXiv:2612.13694 §II.2.2.
+    author_endorsement: "not-contacted"
+  - title: "How Small Can a Single Shor Run Be? Limits and Constructions for secp256k1"
+    authors:
+      - "Yicheng Guang"
+      - "Yuliang Xiong"
+      - "Yueqi Chen"
+      - "Xun Gao"
+    id: "arXiv:2611.31585"
+    type: "paper"
+    location: "ref. [35] in arXiv:2612.13694 Section II.3"
+    relationship: "background"
+    note: >-
+      Proposed initializing the top window of control registers to a sine-like
+      distribution in Ekerå's modified Shor algorithm. Theorems 4–5 provide a
+      finite-sample analysis of this idea, and Theorem 6 proves a volume-quotient
+      version of the resulting n = 19 estimate noted in arXiv:2612.13694 §II.3.
+    author_endorsement: "not-contacted"
+  - title: "The Jacobi Model of an Elliptic Curve and Side-Channel Analysis"
+    authors:
+      - "Olivier Billet"
+      - "Marc Joye"
+    id: "doi:10.1007/3-540-44828-4_5"
+    type: "paper"
+    location: "AAECC-15, Lecture Notes in Computer Science 2643, Springer (2003), pp. 34–42 (Cryptology ePrint 2002/125)"
+    relationship: "background"
+    note: >-
+      Cryptographic treatment of Jacobi quartic models of elliptic curves and
+      their birational equivalence to Weierstrass curves (background for
+      Theorem 9).
+    author_endorsement: "not-contacted"
+  - title: "On the use of windows for harmonic analysis with the discrete Fourier transform"
+    authors:
+      - "Fredric J. Harris"
+    id: "doi:10.1109/PROC.1978.10837"
+    type: "paper"
+    location: "Proceedings of the IEEE, 66(1), 51–83 (1978)"
+    relationship: "background"
+    note: >-
+      Standard signal-processing reference for sine/cosine-windowed DFT spectra
+      and sidelobe decay (background for the closed-form midpoint-sine kernel in
+      Theorem 1).
+    author_endorsement: "not-contacted"
+
+related_formalizations: []
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.CR"
+    - "math.NT"
+    - "math.CA"
+  msc2020:
+    - "81P68"
+    - "94A60"
+    - "11G20"
+    - "42A05"
+    - "60E15"
+
+status:
+  scope: >-
+    Complete, sorry-free formalization of all ten compared theorems in Lean
+    4.35.0 + Mathlib: two formalize results from arXiv:2612.13694 (Theorems 7
+    and 8), four combine classical or prior results with new bounds, identities,
+    or applications (Theorems 1, 2, 6, and 9), and four are original analytic
+    theorems (Theorems 3, 4, 5, and 10).
+    Not formalized: primality of secp256k1_p or secp256k1_r, the curve group
+    order identity |E(F_p)| = secp256k1_r, classical lattice-reduction or CVP
+    recovery algorithms (Babai/LLL/BKZ) beyond the Gaussian-heuristic volume
+    quotient v_d < 2, any uniform-window n = 37 baseline comparison, incomplete
+    affine Weierstrass subtraction edge cases, and quantum circuit gate/qubit
+    counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "ShorWindowed.midSineKernel_closed_form_and_quartic_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ShorWindowed.discrete_wirtinger_dual_optimality"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ShorWindowed.midSine_exact_moments_and_tail"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ShorWindowed.topSine_factorization_and_tail_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ShorWindowed.ekera_multirun_concentration"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ShorWindowed.secp256k1_fleet_reduction_certified"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ShorWindowed.cloned_priming_abelian_equivalence"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ShorWindowed.short_weierstrass_and_sextic_twist_masking"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ShorWindowed.quartic_twist_jacobi_masking_j1728"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+    - declaration: "ShorWindowed.subset_state_trace_distance_propagation"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gemini-4-neon-xhigh"
+      framework: "Antigravity CLI (agy)"
+      tool_setup: >-
+        Human-selected problem, paper reading of arXiv:2612.13694, and Python
+        numerical verification probes for kernel identities, discrete moments,
+        Cantelli/Bennett secp256k1 parameters, and Jacobi quartic bijections,
+        followed by unattended modular Lean 4.35.0 + Mathlib formalization and
+        a post-audit fix pass on a 12-core Ubuntu server.
+      cost:
+        wall_time: "~90 minutes (76 min initial unattended build 07:43–08:59 CST + post-audit fix pass)"
+        hardware: "12-core x86_64 Ubuntu server (128 GiB RAM, CPU-only)"
+      prompting_notes: >-
+        The human author wrote the mission prompt, initial Python verification
+        probes, and theorem targets; the agent (`agy --model
+        gemini-4-neon-xhigh`, effort `xhigh`) then ran unattended in tmux to
+        construct all Lean proofs, documentation, and metadata, and ran a
+        second unattended pass to resolve all cold-audit findings and re-verify
+        with `lake build`, `#print axioms`, and `lake comparator`.
+    - method: "agent"
+      models:
+        - "claude-opus"
+      framework: "Claude Code CLI (claude 2.1.317)"
+      tool_setup: >-
+        Independent unattended cold audit (`claude --model opus --effort high`)
+        checking mechanical gates, Lean build, `#print axioms`, bibliography
+        IDs, mathematical non-vacuity, and statement-vs-prose fidelity.
+      cost:
+        wall_time: "7.4 minutes (2026-12-16 09:04–09:12 CST)"
+        hardware: "12-core x86_64 Ubuntu server (128 GiB RAM, CPU-only)"
+      prompting_notes: >-
+        Ran unattended immediately after the initial build and mechanical gate
+        to audit every Lean declaration, citation, and prose claim; identified
+        a forbidden-token comment in Solution.lean, an erroneous arXiv ID,
+        missing prior-art citations, and prose overclaims, all resolved in the
+        subsequent fix pass.
+  notes: >-
+    All ten compared declarations compile without `sorry`, `admit`, or
+    `native_decide` under Lean 4.35.0 (`lake build` with 0 errors and 0
+    warnings), depend strictly on `[propext, Classical.choice, Quot.sound]`,
+    and passed a local pre-submission check with `lake comparator --config
+    comparator.json --paranoid --inadvisably-no-sandbox` (`Your solution is
+    okay!` across the locally invoked checkers: Lean paranoid kernel,
+    `lean4lean`, `nanoda`, `con-leche`, `con-ron`, and Lean default kernel;
+    separate from any Palomar Registry verification).
+
+fidelity:
+  divergences: >-
+    (1) In Theorems 5 and 6, `ekeraLatticeErr r d M₁ M₂ (j, k)` represents the
+    latent distance of the target vector from the lattice vector u_d (it
+    depends on the secret d and is not observable by the classical
+    post-processor), using the η_i = 0 rounding basis `⌊r j / M₁⌉` rather than
+    exposing a separate latent peak-index variable η_i in the Challenge
+    signature; internally, `ShorWindowed/EkeraConcentration.lean` isolates the
+    rounding event `|v₁| <= 2^(ς-1) - 1` (forcing η_i = 0) via Theorem 4.
+    Furthermore, `ekeraVolQuotient` matches `v_d = V_{n+1}(R_d) / det L^ν` in
+    arXiv:2612.13694 §II.2.2 specifically for `ν = 0` (after rescaling by
+    `2^(m+ς-ℓ)`, which gives `V_{n+1}(√(∑ err_i² + (d/2^m)²)) · 2^(m - nℓ - ν)`).
+    (2) Theorem 4 (`topSine_factorization_and_tail_bound`) includes the
+    hypothesis `2 * B < L` in the compared statement (matching the
+    non-overlapping central band regime), although the internal lemma
+    `topSine_tail_bound` proves the same inequality for all `1 <= B`.
+    (3) Theorem 6 proves lower bounds on the probability that the
+    Gaussian-heuristic volume quotient `v_d` (with `ν = 0` and `η_i = 0`) is
+    below 2 under the ideal multi-run output distribution for every
+    `d < secp256k1_r`; this is a heuristic proxy for, not a proof of,
+    successful recovery of `d`, no classical lattice-reduction/CVP algorithm
+    (LLL/BKZ/Babai) is formalized, and no comparison with the `n = 37`
+    uniform-window Qunundrum simulation baseline is formalized.
+    (4) Theorem 7 (`cloned_priming_abelian_equivalence`) models reversible
+    in-place subtraction A ← A - B via amplitude pullback `applySubStep`,
+    formalizing arXiv:2612.13694 Theorem 1 (which is already stated over a
+    finite abelian parent group with tree subtractions) with a mild
+    generalization to arbitrary G-valued controlled shifts `f : Fin K → C → G`
+    and arbitrary finite control types `C`.
+    (5) Theorem 8 (`short_weierstrass_and_sextic_twist_masking`) formalizes the
+    algebraic core of arXiv:2612.13694 Theorems 2 and 3 — exact bijections and
+    exact integer acceptance cardinalities (`2 * acc.card = ...`,
+    `Nat.gcd 6 (|K| - 1) * acc.card = ...`) over arbitrary finite fields `K` —
+    rather than quantum circuit implementations, gate counts (squarings,
+    cubings, inverses, multiplications), qubit counts, or circuit-level
+    output-state uniformity. Similarly, Theorem 9 states exact bijections and
+    `Nat.gcd 4 (|K| - 1) * acc.card = ...` without formalizing quantum circuit
+    costs. Theorem 8's secp256k1 arithmetic conjuncts check `p % 6 = 1`,
+    `7 % p ≠ 0`, and `Gy² % p = (Gx³ + 7) % p` without formalizing primality of
+    `secp256k1_p` or `secp256k1_r` or the group order `|E(F_p)| = secp256k1_r`.
+    (6) Theorem 10 (`subset_state_trace_distance_propagation`) defines pure-state
+    trace distance via the exact fidelity formula `Real.sqrt (1 - ‖⟨ψ|φ⟩‖²)`
+    and models every subtraction step as an exact permutation unitary
+    `U : Equiv.Perm (Fin n → G)`. It therefore covers only the state-preparation
+    component of arXiv:2612.13694 §IV.2: exceptional-input errors in incomplete
+    affine Weierstrass subtraction (`A = O`, `B = O`, `A_x = B_x`) are not
+    modeled, and instantiating `k = 1, N = secp256k1_r` assumes the unformalized
+    identity `|E(F_p)| = secp256k1_r`.
+
+review:
+  status: "agent-reviewed"
+  notes: >-
+    Underwent an independent unattended cold audit by Claude Opus (`claude
+    2.1.317 --model opus --effort high`), which independently re-verified
+    `lake build`, `#print axioms`, definitions, and secp256k1 constants, and
+    flagged a forbidden-token comment, citation errors, missing prior art, and
+    prose overclaims. All audit findings and warnings were addressed in a
+    subsequent fix pass, then re-verified locally with Lean 4.35.0 `lake build`
+    (0 errors, 0 warnings), `#print axioms` on all 10 compared declarations
+    (strictly `[propext, Classical.choice, Quot.sound]`), the hard mechanical
+    gate script (0 failures), and `lake comparator --config comparator.json
+    --paranoid --inadvisably-no-sandbox` (`Your solution is okay!` across the
+    locally invoked checkers: Lean paranoid kernel, `lean4lean`, `nanoda`,
+    `con-leche`, `con-ron`, and Lean default kernel; separate from any Palomar
+    Registry verification).
+
+alignment:
+  namespace: "ShorWindowed"
+  statements:
+    - source: "Theorem 1 (Standard DSP Midpoint Sine QFT Closed Form + Original Finite-N Quartic Tail & Hadamard Bounds)"
+      lean: "ShorWindowed.midSineKernel_closed_form_and_quartic_bound"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 2 (Formalizes Berry–Wiseman 2000 Dirichlet Optimality [conjuncts 2–3] + Original δ/(δ+1/2) Averaging, Minimax & Midpoint Identities [conjuncts 1, 4–5])"
+      lean: "ShorWindowed.discrete_wirtinger_dual_optimality"
+      module: "Solution"
+      status: "proved"
+    - source: "Original Theorem 3 (Exact Normalization, Cubic Tail Bound, Sharp Finite-Telescoping Second Moment <= 1/4, and Truncated Fourth Moment)"
+      lean: "ShorWindowed.midSine_exact_moments_and_tail"
+      module: "Solution"
+      status: "proved"
+    - source: "Original Theorem 4 (Finite-Sample Analysis of Guang et al.'s Top-w-Bit Sine Idea: Exact Factorization and Central + Alias-Band Tail Bound)"
+      lean: "ShorWindowed.topSine_factorization_and_tail_bound"
+      module: "Solution"
+      status: "proved"
+    - source: "Original Theorem 5 (Finite-Sample Analysis of Guang et al.'s Sine-Window Idea in Ekerå's Multi-Run Framework: Cantelli & Bennett Concentration Bounds)"
+      lean: "ShorWindowed.ekera_multirun_concentration"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 6 (Proves Volume-Quotient Version [v_d < 2, ν = 0] of the n = 19 Estimate in arXiv:2612.13694 §II.3: >= 0.995 at n = 20, ς = 4 and >= 0.99 at n = 19, ς = 5)"
+      lean: "ShorWindowed.secp256k1_fleet_reduction_certified"
+      module: "Solution"
+      status: "proved"
+    - source: "Formalizes arXiv:2612.13694 Theorem 1 (Cloned Priming Equivalence, Mildly Generalized to Arbitrary G-Valued Controlled Shifts and Arbitrary Finite Control Types)"
+      lean: "ShorWindowed.cloned_priming_abelian_equivalence"
+      module: "Solution"
+      status: "proved"
+    - source: "Formalizes Algebraic Core of arXiv:2612.13694 Theorems 2 & 3 (Short Weierstrass and j = 0 Sextic-Twist Masking with Exact Finite-Field Counts + secp256k1 Arithmetic Checks)"
+      lean: "ShorWindowed.short_weierstrass_and_sextic_twist_masking"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 9 (Formalizes Classical Jacobi-Quartic Bijection [Washington §2.5.3] + Original Inversion-Free j = 1728 Superposition Masking & Exact Acceptance Count)"
+      lean: "ShorWindowed.quartic_twist_jacobi_masking_j1728"
+      module: "Solution"
+      status: "proved"
+    - source: "Original Theorem 10 (Exact Formula for the State-Preparation Component of arXiv:2612.13694 §IV.2 Under Arbitrary Permutation Unitaries + secp256k1 Bound)"
+      lean: "ShorWindowed.subset_state_trace_distance_propagation"
+      module: "Solution"
+      status: "proved"

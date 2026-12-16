@@ -1,0 +1,56 @@
+# Exact Analytic Theory and Machine-Checked Foundation for Sine-Windowed and Distributed Shor's Algorithm (Lean 4)
+
+A complete, sorry-free Lean 4 (`v4.35.0` + Mathlib) formalization proving ten unconditional theorems on discrete sine-windowed quantum Fourier transform (QFT) phase estimation, multi-run Ekerå–Shor concentration on `secp256k1`, and distributed elliptic-curve priming in relation to Khattar, Zalcman, Ekerå, Babbush, and Gidney ([arXiv:2612.13694](https://arxiv.org/abs/2612.13694)).
+
+Of the ten compared theorems in [`Challenge.lean`](Challenge.lean):
+- **Two formalize results from `arXiv:2612.13694`** (Theorems 7–8: Theorem 1 with arbitrary $G$-valued controlled shifts, and the algebraic core of Theorems 2–3 with exact finite-field counts);
+- **Four combine classical or prior results with new bounds, identities, or applications** (Theorems 1, 2, 6, and 9: the standard DSP sine-window kernel with finite-$N$ quartic/Hadamard bounds; Berry–Wiseman 2000 Dirichlet optimality with new averaging/minimax/midpoint identities; a volume-quotient version of the $n = 19$ estimate in `arXiv:2612.13694` §II.3; and the classical Jacobi-quartic bijection of Washington §2.5.3 applied to inversion-free $j = 1728$ superposition masking);
+- **Four are original analytic theorems** (Theorems 3, 4, 5, and 10: exact finite-$N$ midpoint-sine moments and cubic tail; finite-sample analysis of Guang et al.'s top-window sine-priming idea in Ekerå's multi-run framework; and an exact formula for the state-preparation trace-distance component of `arXiv:2612.13694` §IV.2).
+
+## Summary of Compared Theorems
+
+| # | Lean Declaration (`Solution.lean`) | Provenance | Formalized Statement |
+|---|---|---|---|
+| 1 | `ShorWindowed.midSineKernel_closed_form_and_quartic_bound` | **Mixed** (standard DSP closed form; original finite-$N$ bounds) | For every $N \ge 2$: unit normalization $\sum_{a=0}^{N-1} (w_a^{\mathrm{mid}})^2 = 1$; closed form for $P_{\sin, N}(\theta)$ whenever $\sin^2(\pi\theta) \neq \sin^2(\pi/(2N))$ (cf. Harris 1978); exact half-bin values $P_{\sin, N}(\pm 1/(2N)) = 1/2$; constant-1 quartic tail upper bound $P_{\sin, N}(u/N) \le \frac{\cos^2(\pi u)}{2\pi^2(u^2 - 1/4)^2}$ for $\frac{1}{2} < |u| \le \frac{N}{2}$; and contrasting flat Hadamard lower bound $\frac{\sin^2(\pi u)}{\pi^2 u^2} \le P_{\mathrm{unif}, N}(u/N)$ for $0 < |u| \le \frac{N}{2}$. |
+| 2 | `ShorWindowed.discrete_wirtinger_dual_optimality` | **Mixed** (formalizes Berry–Wiseman 2000 [conjuncts 2–3]; original [1, 4–5]) | For every $N \ge 2$ and every unit-norm $\psi \in \mathbb{C}^N$: exact periodic phase-error quadratic-form identity for all $\delta \in \mathbb{R}$; average-case lower bound $\frac{1}{2}(\mathcal{E}_N(\psi, \delta) + \mathcal{E}_N(\psi, \delta + \frac{1}{2})) \ge 4\sin^2(\frac{\pi}{2(N+1)})$ with equality for all $\delta$ **iff** $\psi = \gamma w^{\mathrm{dir}}$ ($|\gamma| = 1$, formalizing Berry–Wiseman 2000); minimax lower bound $\mathcal{E}_N(\psi, \frac{1}{2}) \ge 4\sin^2(\frac{\pi}{2N})$; and exact midpoint sine formula $\mathcal{E}_N(w^{\mathrm{mid}}, \delta) = 4\sin^2(\frac{\pi}{2N})(1 - \frac{2\cos^2(\pi\delta)}{N})$. |
+| 3 | `ShorWindowed.midSine_exact_moments_and_tail` | **Original** | For every $N \ge 2$ and $|\delta| \le \frac{1}{2}$, over `centeredRange N δ`: exact normalization $= 1$; cubic tail bound $\le \frac{1}{3\pi^2(B+1/2)^3}$ for every $B \ge 1$; sharp finite-telescoping second moment $\le \frac{1}{4}$ (with exact equality $= \frac{1}{4}$ at $\delta = \frac{1}{2}$); and truncated fourth-moment bound $\le \frac{5}{48} + \frac{7}{6\pi^2} + \frac{9(B-1)}{8\pi^2}$ for every $B \ge 1$. |
+| 4 | `ShorWindowed.topSine_factorization_and_tail_bound` | **Original** (analysis of Guang et al.'s sine-window idea) | For every $L \ge 2, Q \ge 1$: exact factorization $P_{\mathrm{top}, L, Q}(\theta) = P_{\sin, L}(Q\theta) \cdot P_{\mathrm{unif}, Q}(\theta)$ for all $\theta \in \mathbb{R}$; and for all $|\delta| \le \frac{1}{2}$ and $1 \le B$ with $2B < L$, tail bound $\le \frac{1}{3\pi^2(B+1/2)^3} + \frac{5}{2}\sin^2(\frac{\pi}{2L})$. |
+| 5 | `ShorWindowed.ekera_multirun_concentration` | **Original** (analysis of Guang et al.'s sine-window idea) | For all valid Ekerå–Shor parameters ($m, \ell, w, n, B \ge 1$, $\varsigma \ge 2$, $w \le m+\varsigma$, $2^{\varsigma-1} < 2^{w-1}$, $2B < 2^\ell$, $1 \le r < 2^m$, $d < r$, $C > n/4$), proves finite-sample **Cantelli** and **Bennett** lower bounds on $\Pr[\sum_{i=1}^n \mathrm{err}_i^2 < C]$ (using the $\eta_i = 0$ latent lattice distance `ekeraLatticeErr`) under the ideal $n$-run joint quantum distribution with top-$w$-bit sine priming on register 1 and midpoint sine priming on register 2. |
+| 6 | `ShorWindowed.secp256k1_fleet_reduction_certified` | **Mixed** (volume-quotient version of `arXiv:2612.13694` §II.3 $n = 19$ estimate) | For the exact `secp256k1` order $r$ and every secret key $d < r$ ($m = 256, \ell = 16, w = 16$), proves lower bounds on the probability that the Gaussian-heuristic volume quotient $v_d$ (with $\nu = 0$ and $\eta_i = 0$) is below $2$ under the ideal output distribution: **(a)** $\Pr[v_d < 2] \ge \frac{995}{1000} = 0.995$ at $(n = 20, \varsigma = 4)$ (Cantelli); and **(b)** $\Pr[v_d < 2] \ge \frac{99}{100} = 0.99$ at $(n = 19, \varsigma = 5)$ (Bennett). *This bounds a heuristic proxy for, not a proof of, successful recovery of $d$, and no comparison with the $n = 37$ uniform-window simulation baseline is formalized.* |
+| 7 | `ShorWindowed.cloned_priming_abelian_equivalence` | **Formalizes** `arXiv:2612.13694` Thm 1 (mild generalization) | Formalizes `arXiv:2612.13694` Theorem 1 (with a mild generalization to arbitrary $G$-valued controlled shifts $f : \mathrm{Fin}\,K \to C \to G$ and arbitrary finite control types $C$): for any finite abelian parent group $G$, $n \ge 1$, top-down cloning tree (`parent k ≤ k`), and register assignment `reg`, proves `treeClone parent (initPrimingState G n hn) = hyperplaneState G n` and exact equality of control-register reduced density matrices with single-register sequential evaluation. |
+| 8 | `ShorWindowed.short_weierstrass_and_sextic_twist_masking` | **Formalizes** algebraic core of `arXiv:2612.13694` Thms 2 & 3 | Formalizes the algebraic core of `arXiv:2612.13694` Theorems 2–3 with exact finite-field bijections and acceptance counts over any finite field $K$: $2|\mathrm{acc}| = (|K|-1)|E_{a,b}^{\mathrm{aff}} \setminus \{y=0\}|$ ($\mathrm{char}(K) \neq 2$, short Weierstrass) and $\gcd(6, |K|-1)|\mathrm{acc}| = (|K|-1)|E_{0,b}^{\mathrm{aff}}|$ (all $K$, $b \neq 0$, inversion-free $j = 0$ sextic twist), plus explicit `secp256k1` arithmetic checks ($p \equiv 1 \pmod 6$, $7 \not\equiv 0 \pmod p$, $G_y^2 \equiv G_x^3 + 7 \pmod p$). *(Quantum circuit gate/qubit counts, primality of $p, r$, and $|E(\mathbb{F}_p)| = r$ are not formalized.)* |
+| 9 | `ShorWindowed.quartic_twist_jacobi_masking_j1728` | **Mixed** (formalizes Washington §2.5.3 bijection; original masking & count) | For any finite field $K$ with $\mathrm{char}(K) \neq 2$ and $a \neq 0$, setting $c = -a/4$: formalizes the classical birational bijection $(X, Y) \mapsto (2(Y+X^2), 4X(Y+X^2))$ from the Jacobi quartic $Y^2 = X^4 + c$ onto $E_{a,0}^{\mathrm{aff}} \setminus \{(0, 0)\}$ (Washington §2.5.3; cf. Billet–Joye 2003), and applies it to inversion-free quartic-twist superposition masking on fibers $s^4(Y^2 - X^4) = c$ with exact acceptance count $\gcd(4, |K|-1)|\mathrm{acc}| = (|K|-1)|E_{a,0}^{\mathrm{aff}} \setminus \{(0,0)\}|$ (accepting $\approx \frac{1}{4}$ of inputs when $|K| \equiv 1 \pmod 4$, trading lower acceptance than Theorem 8's $\approx \frac{1}{2}$ quadratic-twist route to eliminate modular inversion). |
+| 10 | `ShorWindowed.subset_state_trace_distance_propagation` | **Original** (exact formula for state-preparation component of `arXiv:2612.13694` §IV.2) | Exact single-copy pure-state trace distance $\sqrt{(|G|-|S|)/|G|}$ for nonempty $S \subseteq G$; exact multi-copy distance $\sqrt{1 - (1 - k/N)^{n-1}}$ and Bernoulli/linear bounds $\le \sqrt{(n-1)k/N} \le (n-1)\sqrt{k/N}$ under any permutation unitary $U \in \mathrm{Perm}(\mathrm{Fin}\,n \to G)$; and numerical bound $\sqrt{1 - (1 - 1/r)^{12}} < 2^{-126}$ at $n = 13, k = 1, N = \texttt{secp256k1\_r}$. *(Models subtractions as exact permutations; incomplete Weierstrass subtraction edge cases are not modeled and $|E(\mathbb{F}_p)| = r$ is not formalized.)* |
+
+## Repository Structure
+
+- [`Challenge.lean`](Challenge.lean) — Self-contained Mathlib-only specification (279 lines, 18.7 KiB, zero custom `structure`/`inductive` types) stating all ten theorems.
+- [`Solution.lean`](Solution.lean) — Top-level entry point exporting complete proofs of all ten theorems with no placeholders.
+- `ShorWindowed/`:
+  - [`Defs.lean`](ShorWindowed/Defs.lean) — Core definitions mirrored verbatim from `Challenge.lean`.
+  - [`SineKernel.lean`](ShorWindowed/SineKernel.lean) — Proofs of Theorems 1 & 2 (standard DSP midpoint sine kernel, finite-$N$ quartic tail vs. Hadamard, Parseval, discrete Picone / Wirtinger optimality).
+  - [`MomentsAndTopSine.lean`](ShorWindowed/MomentsAndTopSine.lean) — Proofs of Theorems 3 & 4 (exact finite-telescoping second moment $\le 1/4$, cubic tail, truncated fourth moment, top-$w$-bit factorization and alias-band bound).
+  - [`EkeraConcentration.lean`](ShorWindowed/EkeraConcentration.lean) — Proofs of Theorems 5 & 6 (finite-sample Cantelli & Bennett inequalities, exact multi-run Ekerå–Shor reduction, `secp256k1` volume-quotient bounds for $n = 20, \varsigma = 4$ and $n = 19, \varsigma = 5$).
+  - [`ClonedPriming.lean`](ShorWindowed/ClonedPriming.lean) — Proofs of Theorems 7 & 10 (top-down tree cloning to hyperplane state, exact reduced density matrix equivalence, exact state-preparation trace-distance propagation).
+  - [`SuperpositionMasking.lean`](ShorWindowed/SuperpositionMasking.lean) — Proofs of Theorems 8 & 9 (exact cyclic unit-group power-image counting, short Weierstrass and $j = 0$ sextic-twist masking, $j = 1728$ Jacobi quartic masking, `secp256k1` checks).
+- [`PAPER.md`](PAPER.md) — Human-readable mathematical write-up of all proofs and references.
+- [`comparator.json`](comparator.json) & [`formalization.yaml`](formalization.yaml) — Palomar verification and metadata manifests.
+
+## Local Verification
+
+Requirements: Lean 4 `v4.35.0` (installed via `elan`).
+
+```bash
+# 1. Fetch prebuilt Mathlib oleans and build all targets
+lake exe cache get
+lake build
+
+# 2. Local Comparator pre-check
+lake comparator --config comparator.json --paranoid --inadvisably-no-sandbox
+```
+
+All ten compared declarations compile cleanly under Lean `v4.35.0` (`lake build` exits 0 with 0 errors and 0 warnings), depend strictly on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]` (`#print axioms`), contain 0 `sorry`, 0 `admit`, and 0 `native_decide`, and passed a local pre-submission check with `lake comparator --config comparator.json --paranoid --inadvisably-no-sandbox` (printing `Your solution is okay!` across the locally invoked checkers: Lean paranoid kernel, `lean4lean`, `nanoda`, `con-leche`, `con-ron`, and Lean default kernel; this local check is separate from any Palomar Registry verification).
+
+## License
+
+Licensed under the Apache License 2.0 ([LICENSE](LICENSE)).

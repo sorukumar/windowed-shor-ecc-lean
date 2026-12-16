@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this formalization or paper, please cite it using the metadata below."
+title: "Exact Analytic Theory and Machine-Checked Foundation for Sine-Windowed and Distributed Shor's Algorithm (Lean 4 Formalization)"
+type: software
+version: "v1.0.0"
+date-released: 2026-12-16
+authors:
+  - family-names: Kumar
+    given-names: Saurabh
+    orcid: "https://orcid.org/0009-0004-7944-3492"
+repository-code: "https://github.com/sorukumar/windowed-shor-ecc-lean"
+url: "https://sorukumar.com/"
+license: Apache-2.0
+abstract: >-
+  Complete, sorry-free Lean 4 (v4.35.0 + Mathlib) formalization proving ten unconditional
+  theorems on sine-windowed quantum Fourier transform phase estimation, multi-run Ekerå–Shor
+  concentration, and distributed elliptic-curve priming in relation to Khattar, Zalcman, Ekerå,
+  Babbush, and Gidney (arXiv:2612.13694): two formalizations of arXiv:2612.13694 (Theorem 1 with
+  arbitrary G-valued controlled shifts, and the algebraic core of Theorems 2–3 with exact
+  finite-field counts and secp256k1 arithmetic checks); four mixed theorems combining classical
+  or prior results with new bounds, identities, or applications (standard DSP midpoint sine
+  kernel with finite-N quartic/Hadamard bounds; Berry–Wiseman 2000 Dirichlet optimality with
+  new averaging, minimax, and midpoint identities; a volume-quotient [v_d < 2, ν = 0] version
+  of the n = 19 estimate in arXiv:2612.13694 §II.3 giving Pr[v_d < 2] >= 0.995 at n = 20, ς = 4
+  and >= 0.99 at n = 19, ς = 5 for secp256k1 as a heuristic proxy for key recovery; and the
+  classical Jacobi-quartic bijection of Washington §2.5.3 applied to inversion-free j = 1728
+  superposition masking with exact acceptance count); and four original analytic theorems (exact
+  finite-N midpoint-sine moments and cubic tail; finite-sample analysis of Guang et al.'s
+  top-window sine-priming idea in Ekerå's multi-run framework; and an exact formula for the
+  state-preparation trace-distance component of arXiv:2612.13694 §IV.2).
+keywords:
+  - Shor's Algorithm
+  - Quantum Phase Estimation
+  - Sine Window
+  - secp256k1
+  - Elliptic Curve Cryptography
+  - Ekerå–Shor Algorithm
+  - Cloned Priming
+  - Jacobi Quartic
+  - Lean 4
+  - Formal Verification
+  - Mathlib

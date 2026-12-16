@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ShorWindowed.midSineKernel_closed_form_and_quartic_bound",
+    "ShorWindowed.discrete_wirtinger_dual_optimality",
+    "ShorWindowed.midSine_exact_moments_and_tail",
+    "ShorWindowed.topSine_factorization_and_tail_bound",
+    "ShorWindowed.ekera_multirun_concentration",
+    "ShorWindowed.secp256k1_fleet_reduction_certified",
+    "ShorWindowed.cloned_priming_abelian_equivalence",
+    "ShorWindowed.short_weierstrass_and_sextic_twist_masking",
+    "ShorWindowed.quartic_twist_jacobi_masking_j1728",
+    "ShorWindowed.subset_state_trace_distance_propagation"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
