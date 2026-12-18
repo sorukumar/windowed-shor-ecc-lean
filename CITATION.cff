@@ -20,14 +20,14 @@ abstract: >-
   finite-field counts and secp256k1 arithmetic checks); four mixed theorems combining classical
   or prior results with new bounds, identities, or applications (standard DSP midpoint sine
   kernel with finite-N quartic/Hadamard bounds; Berry–Wiseman 2000 Dirichlet optimality with
-  new averaging, minimax, and midpoint identities; a volume-quotient [v_d < 2, ν = 0] version
+  new averaging, minimax, and midpoint identities; an unconditional volume-quotient [v_d < 2, ν = 0, rounded-index ekeraLatticeErr] version
   of the n = 19 estimate in arXiv:2612.13694 §II.3 giving Pr[v_d < 2] >= 0.995 at n = 20, ς = 4
   and >= 0.99 at n = 19, ς = 5 for secp256k1 as a heuristic proxy for key recovery; and the
   classical Jacobi-quartic bijection of Washington §2.5.3 applied to inversion-free j = 1728
   superposition masking with exact acceptance count); and four original analytic theorems (exact
   finite-N midpoint-sine moments and cubic tail; finite-sample analysis of Guang et al.'s
-  top-window sine-priming idea in Ekerå's multi-run framework; and an exact formula for the
-  state-preparation trace-distance component of arXiv:2612.13694 §IV.2).
+  top-window sine-priming idea in Ekerå's multi-run framework; and applying standard pure-state trace-distance identities to obtain the explicit (n-1)-copy
+  state-preparation formula and certified secp256k1 bound < 2^(-126) for arXiv:2612.13694 §IV.2).
 keywords:
   - Shor's Algorithm
   - Quantum Phase Estimation

@@ -21,11 +21,14 @@ project:
     control-register reduced density matrices;
     (8) `short_weierstrass_and_sextic_twist_masking`: formalizes the algebraic
     core of Theorems 2 and 3 of arXiv:2612.13694 with exact finite-field
-    bijections and acceptance counts over arbitrary finite fields K
-    (char(K) ≠ 2 for short Weierstrass; all finite fields K and b ≠ 0 for j = 0
-    sextic twists), plus explicit secp256k1 arithmetic checks (p % 6 = 1,
-    7 % p ≠ 0, Gy² ≡ Gx³ + 7 mod p); quantum circuit gate and qubit counts are
-    not formalized.
+    bijections and acceptance counts: short Weierstrass quadratic-twist masking
+    on E_{a,b}^{aff} \ {y=0} when char(K) ≠ 2, and the sextic-scaling affine
+    bijection and acceptance count on weierstrassAff 0 b (Y² = X³ + b, b ≠ 0)
+    in all finite fields K regardless of characteristic (with the nonsingular
+    j = 0 elliptic-curve interpretation holding when char(K) not in {2, 3}),
+    plus explicit secp256k1 arithmetic checks (p % 6 = 1, 7 % p ≠ 0,
+    Gy² ≡ Gx³ + 7 mod p); quantum circuit gate and qubit counts are not
+    formalized.
     Mixed theorems combining classical/prior results with new bounds,
     identities, or applications (4 theorems):
     (1) `midSineKernel_closed_form_and_quartic_bound`: formalizes the standard
@@ -39,21 +42,27 @@ project:
     averaging identity (conjunct 1), a minimax lower bound at δ = 1/2
     (conjunct 4), and the exact midpoint sine formula
     4 sin²(π/(2N))(1 - 2 cos²(πδ)/N) (conjunct 5);
-    (6) `secp256k1_fleet_reduction_certified`: proves a volume-quotient version
-    of the n = 19 estimate stated in arXiv:2612.13694 §II.3, showing for the
-    exact secp256k1 order r and every d < r that the Gaussian-heuristic volume
-    quotient v_d (with ν = 0 and η_i = 0) satisfies Pr[v_d < 2] >= 995/1000 at
-    (n = 20, ς = 4) and Pr[v_d < 2] >= 99/100 at (n = 19, ς = 5) under the
-    ideal multi-run output distribution; v_d < 2 is a heuristic proxy for, not
-    a proof of, successful recovery of d, and no comparison with the n = 37
-    uniform-window simulation baseline is formalized;
+    (6) `secp256k1_fleet_reduction_certified`: proves an unconditional
+    volume-quotient version of the n = 19 estimate in arXiv:2612.13694 §II.3,
+    showing for the exact secp256k1 order r and every d < r that the
+    Gaussian-heuristic volume quotient v_d (with ν = 0, computed directly from
+    measured pairs via the rounded index ⌊r j / M₁ + 1/2⌋ in ekeraLatticeErr)
+    satisfies Pr[v_d < 2] >= 995/1000 at (n = 20, ς = 4) and Pr[v_d < 2] >=
+    99/100 at (n = 19, ς = 5) under the ideal multi-run output distribution;
+    v_d < 2 is a heuristic proxy for, not a proof of, successful recovery of d,
+    and no comparison with the n = 37 uniform-window simulation baseline is
+    formalized;
     (9) `quartic_twist_jacobi_masking_j1728`: formalizes the classical
     birational bijection (X, Y) ↦ (2(Y + X²), 4X(Y + X²)) from the Jacobi
     quartic Y² = X⁴ - a/4 onto E_{a,0}^{aff} \ {(0, 0)} (Washington §2.5.3;
     cf. Billet–Joye 2003) and applies it to inversion-free quartic-twist
     superposition masking for j = 1728 curves over finite fields with
     char(K) ≠ 2 and a ≠ 0, proving the exact acceptance count
-    gcd(4, |K| - 1) * |acc| = (|K| - 1) * |E_{a,0}^{aff} \ {(0, 0)}|.
+    gcd(4, |K| - 1) * |acc| = (|K| - 1) * |E_{a,0}^{aff} \ {(0, 0)}| (rate
+    (|K|-1)|E_{a,0}^{aff} \ {(0,0)}| / (gcd(4, |K|-1)|K|²) over K², compared
+    against Theorem 8's rate |E_{a,0}^{aff} \ {y=0}| / (2|K|) over K × Kˣ,
+    giving ≈ 1/4 vs. ≈ 1/2 as a large-field asymptotic while small fields such
+    as F₅ with a = 1 can reverse the ordering).
     Original analytic theorems (4 theorems):
     (3) `midSine_exact_moments_and_tail`: exact normalization, cubic tail bound
     1/(3π²(B + 1/2)³), sharp finite-telescoping second moment <= 1/4 (with exact
@@ -65,17 +74,23 @@ project:
     unifKernel Q θ and central + alias-band tail bound
     1/(3π²(B + 1/2)³) + (5/2) sin²(π/(2L));
     (5) `ekera_multirun_concentration`: original finite-sample Cantelli and
-    Bennett concentration lower bounds on Pr[∑ err_i² < C] for n independent
-    sine-windowed Ekerå–Shor runs (analyzing Guang et al.'s top-w-bit
-    register-1 and midpoint sine register-2 priming in Ekerå's multi-run
-    framework);
-    (10) `subset_state_trace_distance_propagation`: gives an exact non-asymptotic
-    formula for the state-preparation component of arXiv:2612.13694 §IV.2,
-    proving pure-state trace distance √(k/N) (single copy) and
+    Bennett unconditional lower bounds on Pr[∑ err_i² < C] over all measured
+    pairs (j_i, k_i) for n independent sine-windowed Ekerå–Shor runs
+    (analyzing Guang et al.'s top-w-bit register-1 and midpoint sine
+    register-2 priming, where ekeraLatticeErr uses the explicitly rounded index
+    ⌊r j / M₁ + 1/2⌋, which agrees modulo r with the latent peak index on
+    the good-rounding event |v_{1,i}| <= 2^(ς-1) - 1);
+    (10) `subset_state_trace_distance_propagation`: applies the standard
+    pure-state trace-distance identity √(1 - |⟨ψ|φ⟩|²), tensor-product
+    overlap multiplicativity, and unitary invariance of inner products to give
+    an explicit non-asymptotic formula for the (n-1)-copy subset-uniform
+    state-preparation component of arXiv:2612.13694 §IV.2, proving pure-state
+    trace distance √(k/N) (single copy) and
     √(1 - (1 - k/N)^(n-1)) <= √((n-1)k/N) <= (n-1)√(k/N) under arbitrary
-    permutation unitaries on (Fin n → G), plus the numerical bound < 2^(-126)
-    at n = 13, k = 1, N = secp256k1_r (incomplete Weierstrass subtraction edge
-    cases are not modeled and |E(F_p)| = secp256k1_r is not formalized).
+    permutation unitaries on (Fin n → G), plus the certified secp256k1 bound
+    < 2^(-126) at n = 13, k = 1, N = secp256k1_r (incomplete Weierstrass
+    subtraction edge cases are not modeled and |E(F_p)| = secp256k1_r is not
+    formalized).
   authors:
     - "Saurabh Kumar"
   responsible_maintainers:
@@ -83,26 +98,6 @@ project:
   license: "Apache-2.0"
 
 sources:
-  - title: "Exact Analytic Theory and Machine-Checked Foundation for Sine-Windowed and Distributed Shor's Algorithm (original proof and Lean 4 formalization)"
-    authors:
-      - "Saurabh Kumar"
-    type: "original-proof"
-    relationship: "other"
-    note: >-
-      Author ORCID: 0009-0004-7944-3492 (GitHub: sorukumar). First presentation and machine-checked proof of the original components of
-      this submission: exact finite-N midpoint-sine normalization, cubic tail,
-      sharp second moment <= 1/4, and truncated fourth moment (Theorem 3);
-      original finite-sample analysis of Guang et al.'s top-window sine-priming
-      idea giving exact factorization, alias-band bounds, and Cantelli/Bennett
-      multi-run concentration (Theorems 4–5); exact state-preparation pure-state
-      trace-distance propagation under arbitrary permutation unitaries
-      (Theorem 10); and the new bounds, identities, and applications within
-      mixed Theorems 1, 2, 6, and 9 (finite-N quartic/Hadamard bounds in Thm 1;
-      δ / (δ + 1/2) averaging, minimax, and midpoint identities in Thm 2
-      conjuncts 1, 4–5; volume-quotient bounds at (n = 20, ς = 4) and
-      (n = 19, ς = 5) in Thm 6; and the inversion-free j = 1728 superposition
-      masking application and exact acceptance count in Thm 9 conjuncts 2–3).
-    author_endorsement: "participated"
   - title: "Quantum attacks on elliptic curve cryptography within the block times of most cryptocurrencies"
     authors:
       - "Tanuj Khattar"
@@ -113,18 +108,23 @@ sources:
     id: "arXiv:2612.13694"
     type: "paper"
     location: "Sections II.2–II.3, III–IV; Theorems 1, 2, and 3"
-    relationship: "other"
+    relationship: "formalizes"
     note: >-
       Formalizes Theorem 1 (cloned priming, here Theorem 7 with a mild
       generalization to arbitrary G-valued controlled shifts and arbitrary
       finite control types) and the algebraic core of Theorems 2 and 3 (short
-      Weierstrass and j = 0 sextic-twist superposition masking, here Theorem 8
-      with exact finite-field counts and secp256k1 arithmetic checks); gives an
-      exact formula for the state-preparation component of Section IV.2
-      (Theorem 10); and proves a volume-quotient (v_d < 2, ν = 0) version of
-      the n = 19 sine-window estimate stated in Section II.3 (Theorem 6, along
-      with n = 20, ς = 4), noting that v_d < 2 is a heuristic proxy rather than
-      a proof of key recovery.
+      Weierstrass affine quadratic-twist masking for char(K) != 2 and affine
+      sextic-scaling bijection/count over all finite fields K with elliptic-curve
+      j = 0 interpretation restricted to char(K) not in {2, 3}, here Theorem 8
+      with exact finite-field counts and secp256k1 arithmetic checks); gives
+      unconditional bounds on the volume-quotient statistic v_d (ν = 0, using
+      the rounded index ⌊r j / M₁ + 1/2⌋ in ekeraLatticeErr) inspired by the
+      n = 19 sine-window estimate in Section II.3 (Theorem 6, along with
+      n = 20, ς = 4), noting that v_d < 2 is a heuristic proxy rather than a
+      proof of key recovery; and applies standard pure-state trace-distance
+      identities to obtain the explicit non-asymptotic (n-1)-copy
+      state-preparation formula and secp256k1 bound < 2^(-126) for Section IV.2
+      (Theorem 10).
     author_endorsement: "not-contacted"
   - title: "Optimal states and almost optimal adaptive measurements for quantum interferometry"
     authors:
@@ -133,26 +133,30 @@ sources:
     id: "arXiv:quant-ph/0009117"
     type: "paper"
     location: "Physical Review Letters 85, 5098–5101 (2000), doi:10.1103/PhysRevLett.85.5098; formalized in Theorem 2 (ShorWindowed.discrete_wirtinger_dual_optimality), conjuncts 2–3"
-    relationship: "other"
+    relationship: "formalizes"
     note: >-
       Established that the Dirichlet sine state sin(π(k + 1)/(N + 1)) uniquely
       minimizes the periodic phase-error quadratic form
       2 - 2 Re ∑_{k=0}^{N-2} conj(ψ_k) ψ_{k+1} over unit vectors. Conjuncts 2–3
-      of Theorem 2 formalize this optimality and uniqueness result.
+      of Theorem 2 formalize this optimality and uniqueness result, alongside new
+      δ / (δ + 1/2) averaging, minimax, and midpoint identities in conjuncts
+      1 and 4–5.
     author_endorsement: "not-contacted"
   - title: "Elliptic Curves: Number Theory and Cryptography"
     authors:
       - "Lawrence C. Washington"
     id: "doi:10.1201/9781420071474"
     type: "book"
-    location: "2nd ed., Chapman & Hall/CRC (2008), ISBN 978-1-4200-7146-7, Section 2.5.3 (Quartic Equations); formalized in Theorem 9 (ShorWindowed.quartic_twist_jacobi_masking_j1728), conjunct 1"
-    relationship: "other"
+    location: "2nd ed., Chapman & Hall/CRC (2008), ISBN 978-1-4200-7146-7, Section 2.5.3 (Quartic Equations); adapted in Theorem 9 (ShorWindowed.quartic_twist_jacobi_masking_j1728)"
+    relationship: "adapts"
     note: >-
       Gives the classical birational transformation from quartic curves
       v² = a u⁴ + b u³ + c u² + d u + q² to Weierstrass form; specializing to
       v² = c u⁴ + 1 (via u = 1/X, v = Y/X²) yields the affine bijection
       (X, Y) ↦ (2(Y + X²), 4X(Y + X²)) from Y² = X⁴ + c onto
-      y² = x³ - 4cx \ {(0, 0)} formalized in Theorem 9, conjunct 1.
+      y² = x³ - 4cx \ {(0, 0)} formalized in Theorem 9, conjunct 1, and
+      adapted in conjuncts 2–3 to inversion-free j = 1728 quartic-twist
+      superposition masking with exact acceptance count.
     author_endorsement: "not-contacted"
   - title: "Revisiting Shor's quantum algorithm for computing general discrete logarithms"
     authors:
@@ -367,13 +371,15 @@ automation:
 
 fidelity:
   divergences: >-
-    (1) In Theorems 5 and 6, `ekeraLatticeErr r d M₁ M₂ (j, k)` represents the
-    latent distance of the target vector from the lattice vector u_d (it
-    depends on the secret d and is not observable by the classical
-    post-processor), using the η_i = 0 rounding basis `⌊r j / M₁⌉` rather than
-    exposing a separate latent peak-index variable η_i in the Challenge
-    signature; internally, `ShorWindowed/EkeraConcentration.lean` isolates the
-    rounding event `|v₁| <= 2^(ς-1) - 1` (forcing η_i = 0) via Theorem 4.
+    (1) In Theorems 5 and 6, `ekeraLatticeErr r d M₁ M₂ (j, k)` computes the
+    distance statistic from measured pairs `(j, k)` using the explicitly rounded
+    index `⌊r j / M₁ + 1/2⌋` over all `(Fin M₁ × Fin M₂)^n` (exposing neither
+    a latent peak-index variable nor a good-rounding predicate in the Challenge
+    statement). Thus Theorems 5 and 6 are unconditional lower bounds for this
+    explicitly rounded statistic; internally, `ShorWindowed/EkeraConcentration.lean`
+    proves via Theorem 4 that on the good-rounding event `|v₁| <= 2^(ς-1) - 1`
+    (with complement probability <= p_η, absorbed into the union bound),
+    `⌊r j / M₁ + 1/2⌋` agrees modulo `r` with the latent peak index (`η_i = 0`).
     Furthermore, `ekeraVolQuotient` matches `v_d = V_{n+1}(R_d) / det L^ν` in
     arXiv:2612.13694 §II.2.2 specifically for `ν = 0` (after rescaling by
     `2^(m+ς-ℓ)`, which gives `V_{n+1}(√(∑ err_i² + (d/2^m)²)) · 2^(m - nℓ - ν)`).
@@ -381,9 +387,10 @@ fidelity:
     hypothesis `2 * B < L` in the compared statement (matching the
     non-overlapping central band regime), although the internal lemma
     `topSine_tail_bound` proves the same inequality for all `1 <= B`.
-    (3) Theorem 6 proves lower bounds on the probability that the
-    Gaussian-heuristic volume quotient `v_d` (with `ν = 0` and `η_i = 0`) is
-    below 2 under the ideal multi-run output distribution for every
+    (3) Theorem 6 proves unconditional lower bounds on the probability that the
+    Gaussian-heuristic volume quotient `v_d` (with `ν = 0`, evaluated on the
+    rounded-index statistic `ekeraLatticeErr`) is below 2 under the ideal
+    multi-run output distribution for every
     `d < secp256k1_r`; this is a heuristic proxy for, not a proof of,
     successful recovery of `d`, no classical lattice-reduction/CVP algorithm
     (LLL/BKZ/Babai) is formalized, and no comparison with the `n = 37`
@@ -396,8 +403,11 @@ fidelity:
     and arbitrary finite control types `C`.
     (5) Theorem 8 (`short_weierstrass_and_sextic_twist_masking`) formalizes the
     algebraic core of arXiv:2612.13694 Theorems 2 and 3 — exact bijections and
-    exact integer acceptance cardinalities (`2 * acc.card = ...`,
-    `Nat.gcd 6 (|K| - 1) * acc.card = ...`) over arbitrary finite fields `K` —
+    exact integer acceptance cardinalities (`2 * acc.card = ...` for
+    `char(K) != 2`, and the affine bijection/acceptance count
+    `Nat.gcd 6 (|K| - 1) * acc.card = ...` on `weierstrassAff 0 b` over all
+    finite fields `K` regardless of characteristic, with the nonsingular j = 0
+    elliptic-curve interpretation restricted to `char(K) not in {2, 3}`) —
     rather than quantum circuit implementations, gate counts (squarings,
     cubings, inverses, multiplications), qubit counts, or circuit-level
     output-state uniformity. Similarly, Theorem 9 states exact bijections and

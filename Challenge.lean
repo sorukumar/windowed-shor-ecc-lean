@@ -20,16 +20,20 @@ prior results with new bounds/identities/applications, and four original analyti
   with new `δ / (δ + 1/2)` averaging, minimax, and midpoint identities (Thm 2); exact finite-`N`
   moments and cubic tail (Thm 3); and top-`w`-bit sine kernel factorization and alias-band bound
   analyzing Guang et al.'s sine-window idea (Thm 4).
-- **Theorems 5–6:** Finite-sample Cantelli & Bennett concentration for sine-windowed multi-run
-  Ekerå–Shor (Thm 5), and `secp256k1` lower bounds on `Pr[ekeraVolQuotient < 2]` (`ν = 0`, `η_i = 0`)
-  at `(n = 20, ς = 4)` (`≥ 0.995`) and `(n = 19, ς = 5)` (`≥ 0.99`), proving a volume-quotient
+- **Theorems 5–6:** Unconditional finite-sample Cantelli & Bennett lower bounds for the
+  measured-pair rounded-index statistic `ekeraLatticeErr` (whose rounded index `⌊r j / M₁ + 1/2⌋`
+  agrees modulo `r` with the latent peak on the good-rounding event `|v₁| ≤ 2^(ς-1) - 1`) (Thm 5),
+  and `secp256k1` unconditional lower bounds on `Pr[ekeraVolQuotient < 2]` (`ν = 0`) at
+  `(n = 20, ς = 4)` (`≥ 0.995`) and `(n = 19, ς = 5)` (`≥ 0.99`), proving a volume-quotient
   version of the `n = 19` estimate in `arXiv:2612.13694` §II.3 (a heuristic proxy for, not a proof
   of, recovering `d`) (Thm 6).
 - **Theorems 7–10:** Formalization of `arXiv:2612.13694` Theorem 1 with arbitrary `G`-valued
-  controlled shifts (Thm 7); algebraic core of Theorems 2–3 with exact finite-field counts and
-  `secp256k1` checks (Thm 8); classical Jacobi-quartic bijection (Washington §2.5.3) applied to
-  inversion-free `j = 1728` masking with exact acceptance count (Thm 9); and exact pure-state
-  trace-distance propagation for the state-preparation component of §IV.2 (Thm 10).
+  controlled shifts (Thm 7); algebraic core of Theorems 2–3 (`char(K) ≠ 2` quadratic-twist masking
+  and all-characteristic affine sextic scaling on `weierstrassAff 0 b`, with `j = 0` elliptic-curve
+  interpretation for `char(K) ∉ {2, 3}`, plus `secp256k1` checks) (Thm 8); classical Jacobi-quartic
+  bijection (Washington §2.5.3) applied to inversion-free `j = 1728` masking with exact acceptance
+  count (Thm 9); and standard pure-state trace-distance identities applied to the `(n-1)`-copy
+  state-preparation component of §IV.2 and certified `secp256k1` bound `< 2^(-126)` (Thm 10).
 -/
 
 @[expose] public section
@@ -185,7 +189,7 @@ theorem ekera_multirun_concentration {m ℓ w ς n B r d : ℕ}
         Real.exp ((n : ℝ) * (lam / 4 +
           (Real.exp (lam * M_B) - 1 - lam * M_B) / M_B ^ 2 * v₄) - lam * C) ≤ succProb) := by sorry
 
-/-- **Theorem 6.** `secp256k1` bounds on `Pr[ekeraVolQuotient < 2]` (`ν = 0`) at `(n = 20, ς = 4)` and `(n = 19, ς = 5)`. -/
+/-- **Theorem 6.** Unconditional `secp256k1` bounds on `Pr[ekeraVolQuotient < 2]` (`ν = 0`, rounded-index `ekeraLatticeErr`) at `(n = 20, ς = 4)` and `(n = 19, ς = 5)`. -/
 theorem secp256k1_fleet_reduction_certified {d : ℕ} (hd : d < secp256k1_r) :
     (let M₁ := 2 ^ (256 + 4); let M₂ := 2 ^ 16
      let ψ₁ : Fin M₁ → ℂ := fun a =>
@@ -221,7 +225,7 @@ theorem cloned_priming_abelian_equivalence
       (applyCtrlAdds f reg (fun c z => α c * treeClone parent (initPrimingState G n hn) z)) =
     reducedDensity (seqCtrlAdds f α) := by sorry
 
-/-- **Theorem 8.** Algebraic core of short Weierstrass & `j = 0` sextic-twist masking + `secp256k1` checks. -/
+/-- **Theorem 8.** Algebraic core of short Weierstrass (`char ≠ 2`) & affine sextic scaling (`all char`, `j = 0` EC for `char ∉ {2, 3}`) + `secp256k1` checks. -/
 theorem short_weierstrass_and_sextic_twist_masking :
     (∀ (K : Type) [Field K] [Fintype K] [DecidableEq K], (2 : K) ≠ 0 → ∀ a b : K,
       let E_nz := (weierstrassAff a b).filter (fun p : K × K => p.2 ≠ 0)
